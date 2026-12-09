@@ -2,37 +2,49 @@
 
 ## 1. Introduction
 
-The `EMP` table stores employee-related information used throughout this MySQL repository for practising SQL queries.
+The `EMP` table stores employee details and is used for practising SQL queries.
 
-It contains details such as employee ID, first name, last name, email, phone number, hire date, job ID, salary, commission percentage, manager ID, and department ID.
+This table is adapted from the original `02-EMP.sql` file in the Crystal Clear Oracle SQL reference.
 
-This table is adapted from the original `EMP` table in the Crystal Clear Oracle SQL reference.
+- Original table name: `EMP`
+- Total columns: 11
+- Total employee records: 19
+- Primary key: `EMP_ID`
+- Foreign key: `DEPT_ID`
+- Referenced table: `DEPT`
 
 ## 2. EMP Table Structure
 
-The `EMP` table contains the following 11 columns:
+The original Oracle EMP table contains the following 11 columns. All columns are retained in this MySQL version.
 
-| S. No. | Column Name | MySQL Data Type | Constraint / Description |
-|---|---|---|---|
-| 1 | EMP_ID | INT | PRIMARY KEY |
-| 2 | F_NAME | VARCHAR(50) | NOT NULL |
-| 3 | L_NAME | VARCHAR(50) | NOT NULL |
-| 4 | EMAIL | VARCHAR(100) | Employee email address |
-| 5 | PHONE_NUMBER | VARCHAR(20) | Employee phone number |
-| 6 | HIRE_DATE | DATE | NOT NULL |
-| 7 | JOB_ID | VARCHAR(10) | NOT NULL |
-| 8 | SALARY | DECIMAL(9,2) | Employee salary |
-| 9 | COMMISSION_PCT | DECIMAL(4,2) | Commission percentage |
-| 10 | MANAGER_ID | INT | Manager's employee ID |
-| 11 | DEPT_ID | INT | FOREIGN KEY referencing DEPT(DEPT_ID) |
+| S.No. | Column Name | Oracle Data Type | MySQL Data Type | Description |
+|---:|---|---|---|---|
+| 1 | EMP_ID | NUMBER(6) | INT | Employee ID |
+| 2 | F_NAME | VARCHAR2(50) | VARCHAR(50) | Employee first name |
+| 3 | L_NAME | VARCHAR2(50) | VARCHAR(50) | Employee last name |
+| 4 | EMAIL | VARCHAR2(100) | VARCHAR(100) | Employee email |
+| 5 | PHONE_NUMBER | NUMBER(10) | VARCHAR(10) | Employee phone number |
+| 6 | HIRE_DATE | DATE | DATE | Employee joining date |
+| 7 | JOB_ID | VARCHAR2(10) | VARCHAR(10) | Employee job ID |
+| 8 | SALARY | NUMBER(9,2) | DECIMAL(9,2) | Employee salary |
+| 9 | COMMISSION_PCT | NUMBER(4,2) | DECIMAL(4,2) | Commission percentage |
+| 10 | MANAGER_ID | NUMBER(6) | INT | Manager ID |
+| 11 | DEPT_ID | NUMBER(4) | INT | Department ID |
+
+### Important Notes
+
+- `EMP_ID` uniquely identifies each employee.
+- `F_NAME`, `L_NAME`, `HIRE_DATE`, and `JOB_ID` are defined as `NOT NULL`.
+- `EMP_ID` is the primary key.
+- `DEPT_ID` is a foreign key referencing `DEPT(DEPT_ID)`.
+- `PHONE_NUMBER` is stored as `VARCHAR(10)` in MySQL because phone numbers are identifiers, not values used for arithmetic.
+- `SALARY` and `COMMISSION_PCT` use `DECIMAL` to retain decimal values accurately.
 
 ## 3. Creating the EMP Table
 
-### Important Prerequisite
+**Important:** Create and insert records into the `DEPT` table before creating the `EMP` table because `EMP.DEPT_ID` references `DEPT.DEPT_ID`.
 
-Before creating the `EMP` table, create the `DEPT` table because `EMP.DEPT_ID` references `DEPT.DEPT_ID` through a foreign key.
-
-### CREATE TABLE Syntax
+### SQL Query
 
 ```sql
 CREATE TABLE EMP
@@ -41,60 +53,39 @@ CREATE TABLE EMP
     F_NAME VARCHAR(50) NOT NULL,
     L_NAME VARCHAR(50) NOT NULL,
     EMAIL VARCHAR(100),
-    PHONE_NUMBER VARCHAR(20),
+    PHONE_NUMBER VARCHAR(10),
     HIRE_DATE DATE NOT NULL,
     JOB_ID VARCHAR(10) NOT NULL,
     SALARY DECIMAL(9,2),
     COMMISSION_PCT DECIMAL(4,2),
     MANAGER_ID INT,
     DEPT_ID INT,
-
-    CONSTRAINT EMP_EMP_ID_PK PRIMARY KEY (EMP_ID),
-
-    CONSTRAINT EMP_DEPT_FK FOREIGN KEY (DEPT_ID)
+    CONSTRAINT EMPL_EMP_ID_PK PRIMARY KEY (EMP_ID),
+    CONSTRAINT EMP_DEPAT_FK FOREIGN KEY (DEPT_ID)
         REFERENCES DEPT(DEPT_ID)
-) ENGINE = InnoDB;
+);
 ```
 
 ### Explanation
 
-- `EMP_ID`: Uniquely identifies each employee.
-- `F_NAME`: Stores the employee's first name.
-- `L_NAME`: Stores the employee's last name.
-- `EMAIL`: Stores the employee's email address.
-- `PHONE_NUMBER`: Stores the employee's phone number as text.
-- `HIRE_DATE`: Stores the employee's joining date.
-- `JOB_ID`: Identifies the employee's job.
-- `SALARY`: Stores the employee's salary with decimal precision.
-- `COMMISSION_PCT`: Stores the employee's commission value.
-- `MANAGER_ID`: Stores the ID of the employee's manager.
-- `DEPT_ID`: Identifies the department in which the employee works.
-
-### Why Is PHONE_NUMBER VARCHAR(20)?
-
-The original Oracle reference uses `NUMBER(10)` for the phone number.
-
-In MySQL, `VARCHAR(20)` is used instead because phone numbers are identifiers, not values used for mathematical calculations. This also allows leading zeros and other phone-number formatting characters to be preserved.
-
-### Why Is HIRE_DATE DATE?
-
-The original Oracle table uses the `DATE` data type.
-
-MySQL also supports `DATE`, so we retain the same logical data type.
-
-MySQL date values are inserted in `YYYY-MM-DD` format.
-
-### Why Is ENGINE = InnoDB Used?
-
-InnoDB supports foreign key constraints and referential integrity in MySQL.
-
-Therefore, it is used for this table.
+- `CREATE TABLE EMP` creates a table named EMP.
+- `EMP_ID INT` stores employee identification numbers.
+- `F_NAME VARCHAR(50) NOT NULL` stores the first name and does not allow NULL values.
+- `L_NAME VARCHAR(50) NOT NULL` stores the last name and does not allow NULL values.
+- `EMAIL VARCHAR(100)` stores email addresses.
+- `PHONE_NUMBER VARCHAR(10)` stores phone numbers as characters.
+- `HIRE_DATE DATE NOT NULL` stores the employee joining date.
+- `JOB_ID VARCHAR(10) NOT NULL` stores the employee job identification.
+- `SALARY DECIMAL(9,2)` stores salary values with two decimal places.
+- `COMMISSION_PCT DECIMAL(4,2)` stores commission values.
+- `MANAGER_ID INT` stores the manager's employee ID.
+- `DEPT_ID INT` stores the department ID.
+- `EMPL_EMP_ID_PK` is the primary key constraint.
+- `EMP_DEPAT_FK` is the foreign key constraint referencing the DEPT table.
 
 ## 4. Inserting Data into EMP
 
-The original Oracle reference contains 19 employee records.
-
-The following INSERT statements preserve those employee records while using MySQL-compatible date formats.
+The following are the original 19 employee records from the Oracle reference, adapted to MySQL date format.
 
 ### Record 1
 
@@ -267,82 +258,131 @@ VALUES
 (20, 'Jinnath', 'Whala', 'jinn@gmail.com', '322378445', 110, 'AC_ACCOUNT', 9500.00, 1.20, '2010-04-30');
 ```
 
-## 5. Viewing the EMP Table
+## 5. Complete EMP Table After Inserting All Records
 
-To retrieve all employee records:
+After executing all 19 INSERT statements, the EMP table contains the following records.
+
+### EMP Table Output
+
+| EMP_ID | F_NAME | L_NAME | EMAIL | PHONE_NUMBER | HIRE_DATE | JOB_ID | SALARY | COMMISSION_PCT | MANAGER_ID | DEPT_ID |
+|---:|---|---|---|---|---|---|---:|---:|---:|---:|
+| 1 | Akash | Pandey | akash@gmail.com | 9997766 | 2012-03-29 | AD_PRES | 34000.00 | NULL | NULL | 21 |
+| 2 | Prabhakaran | Ganeshan | pk@gmail.com | 77665522 | 2012-05-25 | AD_VP | 45000.00 | NULL | 100 | 22 |
+| 3 | DEEP | Nair | deep@gmail.com | 876297 | 2012-04-19 | AD_VP | 55000.00 | 0.50 | 101 | 24 |
+| 4 | Ashwin | K | ash@gmail.com | 66554433 | 2011-02-27 | IT_PROG | 36000.00 | 0.75 | NULL | 110 |
+| 5 | John | Williams | sfda@gmail.com | 7456465 | 2010-12-15 | IT_PROG | 18000.00 | 1.50 | 110 | 25 |
+| 7 | Shashi | Raj | Sac@gmail.com | 9575673 | 2010-08-25 | ST_MAN | 85000.00 | 1.20 | NULL | 22 |
+| 8 | Andy | J | And@gmail.com | 8579452 | 2012-08-28 | ST_CLERK | 28500.00 | 0.90 | NULL | 22 |
+| 9 | Daniel | King | sas@gmail.com | 5423424 | 2010-06-24 | ST_CLERK | 12000.00 | 1.20 | 117 | 23 |
+| 10 | Adam | Sam | adam@gmail.com | 325674 | 2007-04-16 | ST_CLERK | 53000.00 | 1.20 | 196 | 110 |
+| 11 | Meghana | Devraj | Meg@gmail.com | 3453424 | 2008-10-25 | ST_CLERK | 53000.00 | 1.20 | 165 | 24 |
+| 12 | Madavan | Manish | mad@gmail.com | 4353213 | 2008-12-30 | SA_MAN | 25000.00 | 0.30 | 198 | 23 |
+| 13 | Braven | Bhupathi | Brav@gmail.com | 12342231 | 2008-09-27 | SA_REP | 45500.00 | 0.20 | 114 | 22 |
+| 14 | Mamatha | T | Mam@gmail.com | 53434334 | 2010-07-25 | SA_REP | 46000.00 | 0.20 | NULL | 23 |
+| 15 | Savitha | Singh | savi@gmail.com | 3443333 | 2010-02-23 | SA_REP | 12000.00 | 0.15 | NULL | 24 |
+| 16 | Mrudul | Kumar | mru@gmail.com | 322378445 | 2010-04-30 | AD_ASST | 19500.00 | 1.20 | NULL | 23 |
+| 17 | Pankaj | patel | pap@gmail.com | 322378445 | 2010-04-23 | MD_MAN | 39500.00 | 1.20 | NULL | 22 |
+| 18 | Janardhan | Tohn | Tohn@gmail.com | 322378445 | 2011-05-28 | MD_REP | 29500.00 | 1.20 | NULL | 22 |
+| 19 | Sardhar | L | Sar@gmail.com | 322378445 | 2010-04-29 | AC_MGR | 29500.00 | 1.20 | NULL | 110 |
+| 20 | Jinnath | Whala | jinn@gmail.com | 322378445 | 2010-04-30 | AC_ACCOUNT | 9500.00 | 1.20 | NULL | 110 |
+
+**Total records: 19**
+
+**Important:** The original EMP data does not contain an employee with `EMP_ID = 6`. The employee IDs are 1–5 and 7–20.
+
+`NULL` means that no value was supplied for that column in the original INSERT statement. It does not mean zero or an empty string.
+
+## 6. Checking the EMP Table Structure
+
+### Query 1: DESCRIBE
+
+```sql
+DESC EMP;
+```
+
+This displays the columns, data types, NULL settings, key information, and default values.
+
+### Query 2: SHOW CREATE TABLE
+
+```sql
+SHOW CREATE TABLE EMP;
+```
+
+This displays the complete CREATE TABLE statement, including the constraints.
+
+## 7. Retrieving All Records
+
+### Query
 
 ```sql
 SELECT * FROM EMP;
 ```
 
-To retrieve selected columns:
+This retrieves all columns and all employee records from the EMP table.
+
+### Retrieving Specific Columns
 
 ```sql
 SELECT EMP_ID, F_NAME, L_NAME, SALARY
 FROM EMP;
 ```
 
-## 6. Checking the Table Structure
+This retrieves only the employee ID, first name, last name, and salary.
 
-To view the columns and their data types:
+## 8. Checking the Number of Records
 
-```sql
-DESC EMP;
-```
-
-To view the complete table creation statement:
-
-```sql
-SHOW CREATE TABLE EMP;
-```
-
-## 7. Checking the Number of Records
+### Query
 
 ```sql
 SELECT COUNT(*) AS TOTAL_EMPLOYEES
 FROM EMP;
 ```
 
-Expected output:
+### Output
 
 | TOTAL_EMPLOYEES |
 |---:|
 | 19 |
 
-## 8. Understanding the Relationship with DEPT
+`COUNT(*)` returns the total number of records in the table.
 
-The `EMP` table is related to the `DEPT` table through the `DEPT_ID` column.
+## 9. Relationship Between EMP and DEPT
 
-```text
-DEPT TABLE                         EMP TABLE
+The EMP table contains the `DEPT_ID` column, which references the `DEPT_ID` column in the DEPT table.
 
-DEPT_ID (PRIMARY KEY)              DEPT_ID (FOREIGN KEY)
-        |                                  |
-        |                                  |
-        └──────────────┬───────────────────┘
-                       |
-                Department Relationship
+**Relationship:**
+
+`EMP.DEPT_ID` → `DEPT.DEPT_ID`
+
+This relationship allows us to retrieve employee details along with their department details using SQL joins.
+
+Example:
+
+```sql
+SELECT EMP.EMP_ID, EMP.F_NAME, EMP.DEPT_ID, DEPT.DEPT_NAME
+FROM EMP
+INNER JOIN DEPT
+ON EMP.DEPT_ID = DEPT.DEPT_ID;
 ```
 
-- `DEPT.DEPT_ID` is the primary key.
-- `EMP.DEPT_ID` is the foreign key.
-- One department can have multiple employees.
-- An employee's department ID must exist in the parent `DEPT` table, unless the foreign key column is NULL.
+The detailed concepts and types of joins will be covered in the Joins folder.
 
-## 9. Important Notes
+## 10. Important Notes
 
-1. The original Oracle reference contains 19 employee records.
-2. Employee IDs are `1, 2, 3, 4, 5, 7, 8, ... 20`. Employee ID `6` is not present in the original sample data.
-3. `EMP_ID` is the primary key and cannot contain duplicate or NULL values.
-4. `F_NAME`, `L_NAME`, `HIRE_DATE`, and `JOB_ID` are defined as NOT NULL.
-5. `MANAGER_ID`, `COMMISSION_PCT`, and other optional columns can contain NULL values.
-6. The phone number is stored using `VARCHAR(20)` in this MySQL version.
-7. The date values have been converted into MySQL's `YYYY-MM-DD` format.
-8. The foreign key requires the referenced department records to exist before inserting employee records.
+1. The original Oracle EMP table has 11 columns, and all 11 are retained here.
+2. The original data contains 19 employee records.
+3. `EMP_ID` is the primary key.
+4. `DEPT_ID` is the foreign key referencing `DEPT(DEPT_ID)`.
+5. The DEPT table must be created and populated before inserting EMP records.
+6. The original employee IDs are 1, 2, 3, 4, 5, and 7 through 20.
+7. Some `MANAGER_ID` and `COMMISSION_PCT` values are NULL because they were not supplied in the original INSERT statements.
+8. MySQL uses `VARCHAR` instead of Oracle's `VARCHAR2`.
+9. MySQL date values are written in `YYYY-MM-DD` format.
+10. The phone number is stored as `VARCHAR(10)` to treat it as an identifier rather than a numeric value.
 
-## 10. Quick Revision
+## 11. Quick Revision
 
-| Property | Details |
+| Item | Details |
 |---|---|
 | Table Name | EMP |
 | Total Columns | 11 |
@@ -350,8 +390,6 @@ DEPT_ID (PRIMARY KEY)              DEPT_ID (FOREIGN KEY)
 | Primary Key | EMP_ID |
 | Foreign Key | DEPT_ID |
 | Referenced Table | DEPT |
+| Referenced Column | DEPT_ID |
 | Storage Engine | InnoDB |
-
-The `EMP` table is one of the three common practice tables used throughout this repository.
-
-It will be used for practising SQL queries involving employee information, salary analysis, filtering, sorting, functions, grouping, subqueries, and joins.
+| Database | MySQL 8.4 |
