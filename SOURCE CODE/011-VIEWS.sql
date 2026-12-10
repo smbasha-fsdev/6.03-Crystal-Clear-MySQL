@@ -1,0 +1,130 @@
+/*
+===============================================================================
+CRYSTAL CLEAR MYSQL
+011 - VIEWS
+Compatible with MySQL 8.4
+===============================================================================
+
+IMPORTANT:
+- Select CRYSTAL_CLEAR_MYSQL before running this file.
+- This chapter uses DEMO_ tables so your original DEPT, EMP and J_GRADE
+  tables are not changed.
+- Run the files in numerical order. This file creates the demo tables used
+  by later chapters.
+*/
+
+USE CRYSTAL_CLEAR_MYSQL;
+
+-- 1. Create demonstration tables
+CREATE TABLE IF NOT EXISTS DEMO_DEPARTMENT (
+    DEPT_ID INT PRIMARY KEY,
+    DEPT_NAME VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS DEMO_EMPLOYEE (
+    EMP_ID INT PRIMARY KEY,
+    EMP_NAME VARCHAR(100) NOT NULL,
+    JOB_TITLE VARCHAR(50),
+    SALARY DECIMAL(10,2),
+    DEPT_ID INT,
+    MANAGER_ID INT,
+    FOREIGN KEY (DEPT_ID) REFERENCES DEMO_DEPARTMENT(DEPT_ID)
+);
+
+-- 2. Insert sample departments without duplicating existing demo rows
+INSERT INTO DEMO_DEPARTMENT (DEPT_ID, DEPT_NAME)
+VALUES
+(10, 'HR'),
+(20, 'IT'),
+(30, 'Finance'),
+(40, 'Sales')
+ON DUPLICATE KEY UPDATE DEPT_NAME = VALUES(DEPT_NAME);
+
+-- 3. Insert sample employees
+INSERT INTO DEMO_EMPLOYEE
+(EMP_ID, EMP_NAME, JOB_TITLE, SALARY, DEPT_ID, MANAGER_ID)
+VALUES
+(101, 'Asha', 'HR Executive', 35000, 10, NULL),
+(102, 'Bharat', 'Developer', 60000, 20, 105),
+(103, 'Charan', 'Accountant', 45000, 30, NULL),
+(104, 'Divya', 'Sales Executive', 40000, 40, NULL),
+(105, 'Eshan', 'Team Lead', 85000, 20, NULL),
+(106, 'Farah', 'Developer', 65000, 20, 105)
+ON DUPLICATE KEY UPDATE
+EMP_NAME = VALUES(EMP_NAME),
+JOB_TITLE = VALUES(JOB_TITLE),
+SALARY = VALUES(SALARY),
+DEPT_ID = VALUES(DEPT_ID),
+MANAGER_ID = VALUES(MANAGER_ID);
+
+-- 4. View: display selected columns from one table
+CREATE OR REPLACE VIEW V_EMPLOYEE_BASIC AS
+SELECT EMP_ID, EMP_NAME, JOB_TITLE, DEPT_ID
+FROM DEMO_EMPLOYEE;
+
+SELECT * FROM V_EMPLOYEE_BASIC;
+
+-- 5. View with a WHERE condition
+CREATE OR REPLACE VIEW V_HIGH_SALARY_EMPLOYEES AS
+SELECT EMP_ID, EMP_NAME, SALARY
+FROM DEMO_EMPLOYEE
+WHERE SALARY >= 60000;
+
+SELECT * FROM V_HIGH_SALARY_EMPLOYEES;
+
+-- 6. View using JOIN
+CREATE OR REPLACE VIEW V_EMPLOYEE_DEPARTMENT AS
+SELECT E.EMP_ID, E.EMP_NAME, E.JOB_TITLE, E.SALARY,
+       D.DEPT_NAME
+FROM DEMO_EMPLOYEE E
+INNER JOIN DEMO_DEPARTMENT D
+ON E.DEPT_ID = D.DEPT_ID;
+
+SELECT * FROM V_EMPLOYEE_DEPARTMENT;
+
+-- 7. View using aggregate function and GROUP BY
+CREATE OR REPLACE VIEW V_DEPARTMENT_SUMMARY AS
+SELECT D.DEPT_ID, D.DEPT_NAME,
+       COUNT(E.EMP_ID) AS TOTAL_EMPLOYEES,
+       COALESCE(SUM(E.SALARY), 0) AS TOTAL_SALARY,
+       COALESCE(AVG(E.SALARY), 0) AS AVERAGE_SALARY
+FROM DEMO_DEPARTMENT D
+LEFT JOIN DEMO_EMPLOYEE E
+ON D.DEPT_ID = E.DEPT_ID
+GROUP BY D.DEPT_ID, D.DEPT_NAME;
+
+SELECT * FROM V_DEPARTMENT_SUMMARY;
+
+-- 8. Query a view with an additional condition
+SELECT *
+FROM V_EMPLOYEE_DEPARTMENT
+WHERE DEPT_NAME = 'IT';
+
+-- 9. View definition and available views
+SHOW CREATE VIEW V_EMPLOYEE_DEPARTMENT;
+SHOW FULL TABLES WHERE TABLE_TYPE = 'VIEW';
+
+-- 10. Update through a simple updatable view
+-- This simple view refers to one base table and has no grouping or DISTINCT.
+UPDATE V_EMPLOYEE_BASIC
+SET JOB_TITLE = 'Senior HR Executive'
+WHERE EMP_ID = 101;
+
+SELECT * FROM DEMO_EMPLOYEE WHERE EMP_ID = 101;
+
+-- Restore the demonstration value
+UPDATE DEMO_EMPLOYEE
+SET JOB_TITLE = 'HR Executive'
+WHERE EMP_ID = 101;
+
+-- 11. Drop views (uncomment only when you intentionally want to remove them)
+-- DROP VIEW V_EMPLOYEE_BASIC;
+-- DROP VIEW V_HIGH_SALARY_EMPLOYEES;
+-- DROP VIEW V_EMPLOYEE_DEPARTMENT;
+-- DROP VIEW V_DEPARTMENT_SUMMARY;
+
+-- 12. Final verification
+SELECT COUNT(*) AS DEMO_DEPARTMENTS FROM DEMO_DEPARTMENT;
+SELECT COUNT(*) AS DEMO_EMPLOYEES FROM DEMO_EMPLOYEE;
+
+-- END OF 011 - VIEWS
