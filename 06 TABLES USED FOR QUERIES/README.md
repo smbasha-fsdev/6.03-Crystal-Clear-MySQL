@@ -16,9 +16,9 @@ These tables provide a common dataset for learning and practising different SQL 
 
 ## Table Documentation
 
-1. [EMP Table in MySQL](01%20EMP%20TABLE%20IN%20MYSQL.md)
-2. [DEPT Table in MySQL](02%20DEPT%20TABLE%20IN%20MYSQL.md)
-3. [J_GRADE Table in MySQL](03%20J_GRADE%20TABLE%20IN%20MYSQL.md)
+1. [EMP Table in MySQL](001-EMP%20TABLE%20IN%20MYSQL.md)
+2. [DEPT Table in MySQL](002-DEPT%20TABLE%20IN%20MYSQL.md)
+3. [J_GRADE Table in MySQL](003-J_GRADE%20TABLE%20IN%20MYSQL.md)
 
 ## Purpose
 
